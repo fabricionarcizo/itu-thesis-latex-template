@@ -63,7 +63,7 @@
 
 \RequirePackage{ifthen}
 \RequirePackage{xstring}
-\RequirePackage[english]{babel}
+\RequirePackage[danish,english]{babel}
 \RequirePackage{scrextend}
 \RequirePackage{environ}
 \RequirePackage[acronym,nonumberlist]{glossaries}
@@ -181,12 +181,18 @@
 \newif\ifITUmaster
 \newif\ifITUbachelor
 \newif\ifITUresearch
+\newif\ifITUindustrial
+\newif\ifITUanyphd   % true for both phd and industrial
 \providecommand{\thesisdegreelong}{}   % e.g. "Doctor of Philosophy"
 \newcommand{\thesistype}[1]{%
     \ITUphdfalse\ITUmasterfalse\ITUbachelorfalse\ITUresearchfalse
+    \ITUindustrialfalse\ITUanyphdfalse
     \renewcommand{\thesisdegreelong}{}%
     \ifthenelse{\equal{#1}{phd}}{%
-        \ITUphdtrue \thesis{Ph.D. Thesis}%
+        \ITUphdtrue \ITUanyphdtrue \thesis{Ph.D. Thesis}%
+        \renewcommand{\thesisdegreelong}{Doctor of Philosophy}%
+    }{\ifthenelse{\equal{#1}{industrial}}{%
+        \ITUindustrialtrue \ITUanyphdtrue \thesis{Industrial Ph.D. Thesis}%
         \renewcommand{\thesisdegreelong}{Doctor of Philosophy}%
     }{\ifthenelse{\equal{#1}{master}}{%
         \ITUmastertrue \thesis{Master's Thesis}%
@@ -196,8 +202,8 @@
         \renewcommand{\thesisdegreelong}{Bachelor of Science}%
     }{\ifthenelse{\equal{#1}{research}}{%
         \ITUresearchtrue \thesis{Research Project}%
-    }{\PackageError{ITU}{Unknown thesis type '#1' (use bachelor, master, phd, or research)}{}%
-    }}}}%
+    }{\PackageError{ITU}{Unknown thesis type '#1' (use bachelor, master, phd, industrial, or research)}{}%
+    }}}}}%
 }
 
 
@@ -268,7 +274,31 @@
     \fi
 }
 \newcommand{\ITU@cosuplabel}{%
+    \ifITUindustrial Academic \fi
     \ifnum\value{ITU@numcosup}>1 Co-Supervisors:\else Co-Supervisor:\fi
+}
+\newcommand{\ITU@suplabel}{\ifITUindustrial Academic \fi Supervisor:}
+
+% Industrial supervisor (one) and co-supervisors (up to three), used by the
+% `industrial` thesis type.
+\providecommand{\ABNTindustrialsupervisordata}{}
+\newcommand{\industrialsupervisor}[1]{\renewcommand{\ABNTindustrialsupervisordata}{#1}}
+\newcounter{ITU@numindcosup}
+\providecommand{\ITU@indcosupa}{}
+\providecommand{\ITU@indcosupb}{}
+\providecommand{\ITU@indcosupc}{}
+\newcommand{\industrialcosupervisor}[1]{%
+    \ITU@addentry{ITU@numindcosup}{\ITU@indcosupa}{\ITU@indcosupb}{\ITU@indcosupc}{industrial co-supervisors}{#1}%
+}
+\newcommand{\ITU@indcosupinline}{%
+    \ifcase\value{ITU@numindcosup}%
+    \or\ITU@indcosupa
+    \or\ITU@indcosupa{} and \ITU@indcosupb
+    \or\ITU@indcosupa, \ITU@indcosupb{} and \ITU@indcosupc
+    \fi
+}
+\newcommand{\ITU@indcosuplabel}{%
+    Industrial \ifnum\value{ITU@numindcosup}>1 Co-Supervisors:\else Co-Supervisor:\fi
 }
 
 % Signature blocks for the cover sheet: a centered rule with the author's name
@@ -1039,9 +1069,11 @@
 % \ITU@inforow lays out one label:value row: a fixed-width, left-aligned label
 % followed by a top-aligned paragraph box so long values wrap with a hanging
 % indent under the value column.
+\newlength{\ITU@labelw}
 \newcommand{\ITU@inforow}[2]{%
-    \noindent\makebox[3cm][l]{#1}%
-    \parbox[t]{\dimexpr\linewidth-3cm\relax}{#2}\par\smallskip
+    \ifITUindustrial\setlength{\ITU@labelw}{5.6cm}\else\setlength{\ITU@labelw}{3cm}\fi
+    \noindent\makebox[\ITU@labelw][l]{#1}%
+    \parbox[t]{\dimexpr\linewidth-\ITU@labelw\relax}{#2}\par\smallskip
 }
 
 % The \infopage command: a mostly empty page whose content sits at the bottom,
@@ -1102,7 +1134,7 @@
             \setlength{\parskip}{0pt}%
             \noindent
             \ABNTifnotempty{\ABNTsupervisordata}{%
-                \ITU@inforow{\small Supervisor:}%
+                \ITU@inforow{\small\ITU@suplabel}%
                            {\small\ABNTsupervisordata}%
             }%
             \noindent
@@ -1110,6 +1142,18 @@
                 \ITU@inforow{\small\ITU@cosuplabel}%
                            {\small\ITU@cosupinline}%
             }%
+            \ifITUindustrial
+                \noindent
+                \ABNTifnotempty{\ABNTindustrialsupervisordata}{%
+                    \ITU@inforow{\small Industrial Supervisor:}%
+                               {\small\ABNTindustrialsupervisordata}%
+                }%
+                \noindent
+                \ifnum\value{ITU@numindcosup}>0
+                    \ITU@inforow{\small\ITU@indcosuplabel}%
+                               {\small\ITU@indcosupinline}%
+                \fi
+            \fi
         }%
         \medskip
 
@@ -1248,7 +1292,7 @@
 % Approval sheet (Certificate of Approval).
 \newcommand{\folhaaprovacao}{
     % The Certificate of Approval is only used for Ph.D. dissertations.
-    \ifITUphd
+    \ifITUanyphd
     % Ensure the approval sheet starts on the correct page
     \ITU@clearpage
 
@@ -1277,7 +1321,7 @@
     % Add a decorative separator and degree information
     \begin{center}
         \hrulefill\\
-        {\large\scshape{Ph.D. Degree Dissertation}}\\
+        {\large\scshape{\ifITUindustrial Industrial \fi Ph.D. Degree Dissertation}}\\
         \vspace{-0.30cm}
         \hrulefill\\
     \end{center}
@@ -1287,7 +1331,7 @@
     \begin{addmargin}[6em]{6em} % Add margins for better alignment
         \begin{center}
             \begin{ITUsinglespacing}
-                The Ph.D. Degree Dissertation of~\ITU@authorsinline~has been examined
+                The \ifITUindustrial Industrial \fi Ph.D. Degree Dissertation of~\ITU@authorsinline~has been examined
                 and approved by the dissertation committee as satisfactory for
                 the dissertation required for the Ph.D. degree in Computer Science.
             \end{ITUsinglespacing}
@@ -1299,8 +1343,19 @@
     \begin{addmargin}[13em]{0em} % Add left margin for signature alignment
         \begin{ITUsinglespacing}
             \hrulefill\\
-            Dr.~\ABNTsupervisordata, Dissertation Supervisor
+            Dr.~\ABNTsupervisordata, \ifITUindustrial Academic Supervisor\else Dissertation Supervisor\fi
         \end{ITUsinglespacing}
+
+        \ifITUindustrial
+        \ABNTifnotempty{\ABNTindustrialsupervisordata}{%
+            \vspace{0.75cm}
+
+            \begin{ITUsinglespacing}
+                \noindent\hrulefill\\
+                Dr.~\ABNTindustrialsupervisordata, Industrial Supervisor
+            \end{ITUsinglespacing}
+        }%
+        \fi
 
         \vspace{0.75cm}
 
@@ -1568,4 +1623,31 @@
     % Handle empty bibliography environment
     \def\@noitemerr{\@latex@warning{Empty `thebibliography' environment}}
     \endlist % End the bibliography list
+}
+
+
+% Acknowledgment page.
+\newcommand{\imagecreditspage}{
+    % Ensure the acknowledgment page starts on the correct page
+    \ITU@clearpage
+
+    % Handle two-column formatting
+    \ITU@onecolumn
+
+    % Add the acknowledgment chapter heading
+    \pretextualchapter{\imagecreditsname} % Use the predefined image credits name
+
+    % Add vertical spacing before the acknowledgment content
+    \vspace{80pt}
+
+    % Reset chapter type if hyperlinked TOC is enabled
+    \ITU@clearchaptertype
+
+    % Display the acknowledgment text, right-aligned
+    \begin{flushright}
+        \imagecreditsformat\imagecreditsdata % Format and display the image credits data
+    \end{flushright}
+
+    % Ensure proper page break after the acknowledgment content
+    \newpage
 }

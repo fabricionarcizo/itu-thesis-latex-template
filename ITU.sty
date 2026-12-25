@@ -1608,6 +1608,27 @@
 }
 
 
+% "Statements" pre-textual chapter (same header as Acknowledgments), kept out of
+% the table of contents when placed before \contents. Its sections are numbered
+% 1, 2, 3... without a chapter prefix; close with \statementsend.
+\newcommand{\statementsstart}[1]{%
+    \ITU@clearpage
+    \ITU@onecolumn
+    \pretextualchapter{#1}%
+    \ITU@clearchaptertype
+    \vspace{80pt}%
+    \setcounter{section}{0}%
+    \let\ITU@oldthesection\thesection
+    \edef\ITU@oldtocdepth{\the\value{tocdepth}}%
+    \addtocontents{toc}{\protect\setcounter{tocdepth}{0}}%
+    \renewcommand{\thesection}{\arabic{section}}%
+}
+\newcommand{\statementsend}{%
+    \setcounter{section}{0}%
+    \let\thesection\ITU@oldthesection
+    \addtocontents{toc}{\protect\setcounter{tocdepth}{\ITU@oldtocdepth}}%
+}
+
 % Acknowledgment page.
 \newcommand{\imagecreditspage}{
     % Ensure the acknowledgment page starts on the correct page

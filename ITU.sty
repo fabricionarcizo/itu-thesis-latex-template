@@ -162,6 +162,17 @@
 \newcommand{\universityphonenumber}[1]{\renewcommand{\ABNTuniversityphonenumberdata}{#1}}
 \providecommand{\ABNTuniversitywebsitedata}{}
 \newcommand{\universitywebsite}[1]{\renewcommand{\ABNTuniversitywebsitedata}{#1}}
+% Company details, used only with \thesistype{industrial}.
+\providecommand{\ABNTcompanydata}{}
+\newcommand{\company}[1]{\renewcommand{\ABNTcompanydata}{#1}}
+\providecommand{\ABNTcompanyaddressdata}{}
+\newcommand{\companyaddress}[1]{\renewcommand{\ABNTcompanyaddressdata}{#1}}
+\providecommand{\ABNTcompanyphonenumberdata}{}
+\newcommand{\companyphonenumber}[1]{\renewcommand{\ABNTcompanyphonenumberdata}{#1}}
+\providecommand{\ABNTcompanywebsitedata}{}
+\newcommand{\companywebsite}[1]{\renewcommand{\ABNTcompanywebsitedata}{#1}}
+\providecommand{\ABNTuniversityacronymdata}{ITU}
+\newcommand{\universityacronym}[1]{\renewcommand{\ABNTuniversityacronymdata}{#1}}
 \providecommand{\ABNTcitationdata}{}
 \newcommand{\citationinfo}[1]{\renewcommand{\ABNTcitationdata}{#1}}
 
@@ -1059,7 +1070,11 @@
                     {\fontsize{17pt}{16pt}\selectfont
                     \ITU@authorslined\par}}%
                  \ABNTifnotempty{\ABNTthesisdata}{%
-                     {\large\ABNTthesisdata\par}}};
+                     {\large\ABNTthesisdata
+                      \ifITUindustrial
+                          \ABNTifnotempty{\ABNTcompanydata}{ (\ABNTcompanydata/\ABNTuniversityacronymdata)}%
+                      \fi
+                      \par}}};
         \end{tikzpicture}
         \tikzexternalenable
     \end{titlepage}
@@ -1169,6 +1184,17 @@
             \ABNTifnotempty{\ABNTuniversityphonenumberdata}{\newline\ABNTuniversityphonenumberdata}%
             \ABNTifnotempty{\ABNTuniversitywebsitedata}{\newline\ABNTuniversitywebsitedata}%
         }%
+
+        \ifITUindustrial
+            \ABNTifnotempty{\ABNTcompanydata}{%
+                \ITU@inforow{\small In collaboration with:}{%
+                    \small\ABNTcompanydata
+                    \ABNTifnotempty{\ABNTcompanyaddressdata}{\newline\ABNTcompanyaddressdata}%
+                    \ABNTifnotempty{\ABNTcompanyphonenumberdata}{\newline\ABNTcompanyphonenumberdata}%
+                    \ABNTifnotempty{\ABNTcompanywebsitedata}{\newline\ABNTcompanywebsitedata}%
+                }%
+            }%
+        \fi
 
         % The citation is generated automatically from the document metadata; a
         % manual \citationinfo{...} overrides it when provided.

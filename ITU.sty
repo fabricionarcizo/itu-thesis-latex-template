@@ -514,18 +514,22 @@
 %                    masks the border's centre, leaving a ~0.88bp ring)
 % The "Chapter <n>" text itself is drawn separately, on top, by the existing
 % \ITU@numbox machinery in \@makechapterhead.
+% Heading band growth (bp, plain numbers): how far the top rule (with the
+% number box) moves up and the two lower rules move down, enlarging the band.
+\newcommand{\ITU@growtop}{6}
+\newcommand{\ITU@growbot}{6}
 \newcommand{\ITU@chapterglyph}{%
     \begingroup
         \unitlength=1bp%
         \begin{picture}(0,0)(0,0)
-            \put(-21.12,21.12){\rule{357.44bp}{6.00bp}}% Top rule
-            \put(93.12,-109.44){\rule{338.64bp}{1.92bp}}% Middle rule
-            \put(159.36,-119.28){\rule{272.40bp}{4.56bp}}% Bottom rule
+            \put(-21.12,\fpeval{21.12+\ITU@growtop}){\rule{357.44bp}{6.00bp}}% Top rule
+            \put(93.12,\fpeval{-109.44-\ITU@growbot}){\rule{338.64bp}{1.92bp}}% Middle rule
+            \put(159.36,\fpeval{-119.28-\ITU@growbot}){\rule{272.40bp}{4.56bp}}% Bottom rule
             \color{black}%
-            \put(344.60,-12.60){\rule{99.52bp}{66.48bp}}% Number-box drop shadow
-            \put(340.60,-6.92){\rule{97.92bp}{64.72bp}}% Number-box border
+            \put(344.60,\fpeval{-12.60+\ITU@growtop}){\rule{99.52bp}{66.48bp}}% Number-box drop shadow
+            \put(340.60,\fpeval{-6.92+\ITU@growtop}){\rule{97.92bp}{64.72bp}}% Number-box border
             \color{white}%
-            \put(341.48,-6.04){\rule{96.16bp}{62.96bp}}% Number-box interior
+            \put(341.48,\fpeval{-6.04+\ITU@growtop}){\rule{96.16bp}{62.96bp}}% Number-box interior
             \color{black}%
         \end{picture}%
     \endgroup
@@ -547,9 +551,9 @@
     \begingroup
         \unitlength=1bp%
         \begin{picture}(0,0)(0,0)
-            \put(-21.12,21.12){\rule{452.88bp}{6.00bp}}% Top rule
-            \put(93.12,-109.44){\rule{338.64bp}{1.92bp}}% Middle rule
-            \put(159.36,-119.28){\rule{272.40bp}{4.56bp}}% Bottom rule
+            \put(-21.12,\fpeval{21.12+\ITU@growtop}){\rule{452.88bp}{6.00bp}}% Top rule
+            \put(93.12,\fpeval{-109.44-\ITU@growbot}){\rule{338.64bp}{1.92bp}}% Middle rule
+            \put(159.36,\fpeval{-119.28-\ITU@growbot}){\rule{272.40bp}{4.56bp}}% Bottom rule
         \end{picture}%
     \endgroup
 }
@@ -748,10 +752,10 @@
 \newsavebox{\ITU@titlebox}
 \newsavebox{\ITU@numbox}
 \newlength{\ITU@titlemaxheight}\setlength{\ITU@titlemaxheight}{74pt}% ~3 lines at \ABNTchaptersize
-\newlength{\ITU@titlepos}\setlength{\ITU@titlepos}{-16pt}% band centre, measured down from the text top
-\newlength{\ITU@headskip}\setlength{\ITU@headskip}{154pt}% space before the body text (clears the glyph)
+\newlength{\ITU@titlepos}\setlength{\ITU@titlepos}{\dimexpr-16pt+(\ITU@growtop bp-\ITU@growbot bp)/2\relax}% band centre, measured down from the text top (stays centred as the band grows)
+\newlength{\ITU@headskip}\setlength{\ITU@headskip}{\dimexpr154pt+\ITU@growbot bp\relax}% space before the body text (clears the glyph)
 \newlength{\ITU@numposx}\setlength{\ITU@numposx}{391pt}% box centre, to the right of the left margin
-\newlength{\ITU@numposy}\setlength{\ITU@numposy}{52pt}% box centre, above the putat origin
+\newlength{\ITU@numposy}\setlength{\ITU@numposy}{\dimexpr52pt+\ITU@growtop bp\relax}% box centre, above the putat origin
 \newlength{\ITU@numgap}\setlength{\ITU@numgap}{2pt}% gap between "Chapter" and the number
 \newlength{\ITU@titleoff}% scratch: raise that recentres a box on its own geometric middle
 \newlength{\ITU@numoff}% scratch: same, for the name/number box
@@ -813,6 +817,28 @@
     }%
     % Space so the body text clears the glyph (keeps the original body start).
     \vspace{\ITU@headskip}\par
+}
+
+% Unnumbered chapter heading (pre-textual pages, contents, glossary,
+% bibliography): the title is an overlay centred in the same band as numbered
+% chapters, so both heading types share the enlarged geometry.
+% The overlay anchor sits below the text top here (the glyph is followed by
+% \vspace{6pt} and the first line's topskip), so it is compensated by
+% \ITU@sheadoff (calibrated so the title is centred between the rules).
+\newlength{\ITU@sheadoff}\setlength{\ITU@sheadoff}{25.5pt}
+\def\@makeschapterhead#1{%
+    {%
+        \ITU@fittitle{#1}%
+        \setlength{\ITU@titleoff}{-.5\ht\ITU@titlebox}%
+        \addtolength{\ITU@titleoff}{.5\dp\ITU@titlebox}%
+        \putat{0}{\dimexpr\ITU@titlepos+\ITU@sheadoff\relax}{%
+            \raisebox{\ITU@titleoff}[0pt][0pt]{\usebox{\ITU@titlebox}}%
+        }%
+        \normalfont\ABNTchaptersize\ABNTchapterfont
+        \setlength{\@tempdima}{\baselineskip}%
+        \par\vspace{\dimexpr\@tempdima+5pt+\ITU@growbot bp\relax}%
+    }%
+    \par
 }
 
 % Layout of the appendix/annex chapter name and number.

@@ -763,17 +763,18 @@
 % Typeset the chapter title into \ITU@titlebox, shrinking the font until the
 % block fits within \ITU@titlemaxheight (so titles longer than ~3 lines are
 % scaled down and stay inside the band).
+\newcommand{\ITU@titlelead}{1.05}% line spacing of the title, as a multiple of its font size
 \newcommand{\ITU@fittitle}[1]{%
     \normalfont\ABNTchaptersize\ABNTchapterfont% Start from the custom chapter size and font
     \dimen@=\f@size\p@% Current font size as the starting point
     \def\ITU@titletext{% Respect the capitalization option
         \ifthenelse{\boolean{ABNTcapchap}}{\MakeUppercase{#1}}{#1}%
     }%
-    \fontsize{\dimen@}{1.2\dimen@}\selectfont
+    \fontsize{\dimen@}{\ITU@titlelead\dimen@}\selectfont
     \sbox{\ITU@titlebox}{\parbox[c]{\linewidth}{\centering\ITU@titletext\par}}%
     \@whiledim\dimexpr\ht\ITU@titlebox+\dp\ITU@titlebox\relax>\ITU@titlemaxheight\do{%
         \dimen@=.95\dimen@% Shrink and re-typeset until it fits
-        \fontsize{\dimen@}{1.2\dimen@}\selectfont
+        \fontsize{\dimen@}{\ITU@titlelead\dimen@}\selectfont
         \sbox{\ITU@titlebox}{\parbox[c]{\linewidth}{\centering\ITU@titletext\par}}%
     }%
 }

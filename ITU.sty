@@ -1074,7 +1074,9 @@
                       \ifITUindustrial
                           \ABNTifnotempty{\ABNTcompanydata}{ (\ABNTcompanydata{} \& \ABNTuniversityacronymdata)}%
                       \fi
-                      \par}}};
+                      \par}%
+                     \ABNTifnotempty{\ABNTdatedata}{%
+                         {\normalsize\ABNTdatedata\par}}}};
         \end{tikzpicture}
         \tikzexternalenable
     \end{titlepage}

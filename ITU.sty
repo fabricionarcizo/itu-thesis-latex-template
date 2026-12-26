@@ -842,56 +842,32 @@
     \par
 }
 
-% Layout of the appendix/annex chapter name and number.
+% Layout of the appendix/annex chapter name and letter: same absolute-overlay
+% geometry as \@makechapterhead, so the label and the title sit at identical
+% positions in every appendix. \Alph{chapter} is used because \thechapter is
+% redefined to include the appendix name here.
 \def\@makeanapchapterhead#1{
-    {
-        % Check if appendix/annex has an indicative indent
-        \ifthenelse{\boolean{ABNTAnApIndicativoIndent}}{
-            % Appendix/annex name and number (independent of capitalization)
-            \vspace*{-90pt}\par
-            \begin{center}
-                \hspace{370pt}% Adjust horizontal position
-                \Large{\anapchaptername\par}% Display appendix/annex name
-                \hspace{370pt}% Adjust horizontal position
-                \resizebox{!}{1cm}{\thechapter\par}% Display chapter number
-            \end{center}
-            \vspace*{0pt}\par
-        }{}
-
-        % Add vertical spacing before the content
-        \vspace*{-13pt}
-
-        % Create a list for content formatting
-        \begin{list}{}{
-            \centering\normalfont\ABNTchaptersize\ABNTchapterfont% Apply custom size and font
-            \setlength{\listparindent}{0cm}% Remove paragraph indentation
-            \setlength{\itemindent}{-\ABNTanapindent}% Adjust item indentation
-            \setlength{\rightmargin}{0cm}% Remove right margin
-            \setlength{\leftmargin}{\ABNTanapindent}% Set left margin
-            \setlength{\parsep}{0pt}% Remove additional spacing
-        }
-            \item
-            % Check if a title (#1) is provided
-            \ifthenelse{\equal{#1}{}}{
-                % If no title, display the appendix/annex name and number
-                \ifthenelse{\boolean{ABNTCapAnnexAppendix}}{
-                    \MakeUppercase{\anapchaptername}% Uppercase the name if applicable
-                }{
-                    \anapchaptername% Regular case for the name
-                }
-                \thechapter \ABNTaposindicativoanap% Display the chapter number
-            }{
-                % If a title is provided, format it
-                \ifthenelse{\boolean{ABNTCapAnnexAppendix}}{
-                    \centering\ABNTaposindicativoanap% Center the indicative append
-                    \vbox{\color{black} #1}\par% Title
-                }{}
-            }
-        \end{list}
-
-        % Add vertical spacing after the content
-        \par\vspace{107pt}
-    }
+    {%
+        \putat{0}{\ITU@titlepos}{}%
+        \ITU@fittitle{#1}%
+        \setlength{\ITU@titleoff}{-.5\ht\ITU@titlebox}%
+        \addtolength{\ITU@titleoff}{.5\dp\ITU@titlebox}%
+        \putat{0}{\ITU@titlepos}{%
+            \raisebox{\ITU@titleoff}[0pt][0pt]{\usebox{\ITU@titlebox}}%
+        }%
+        \sbox{\ITU@numbox}{%
+            \shortstack{{\Large\anapchaptername}\\[\ITU@numgap]%
+                \resizebox{!}{1cm}{\normalfont\Alph{chapter}}}%
+        }%
+        \setlength{\ITU@numoff}{-.5\ht\ITU@numbox}%
+        \addtolength{\ITU@numoff}{.5\dp\ITU@numbox}%
+        \putat{\ITU@numposx}{\ITU@numposy}{%
+            \makebox[0pt][c]{%
+                \raisebox{\ITU@numoff}[0pt][0pt]{\usebox{\ITU@numbox}}%
+            }%
+        }%
+    }%
+    \vspace{\ITU@headskip}\par
 }
 
 % Appendix/annex separator.
